@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Project {
+  id           Int           @id @default(autoincrement())
+  name         String
+  description  String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  requirements Requirement[]
+}
+
+model Requirement {
+  id          Int      @id @default(autoincrement())
+  projectId   Int
+  code        String   @unique
+  title       String
+  description String?
+  module      String?
+  priority    String?
+  status      String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  scenarios Scenario[]
+}
+
+model Scenario {
+  id             Int      @id @default(autoincrement())
+  requirementId  Int
+  title          String
+  description    String?
+  steps          String?
+  expectedResult String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  requirement Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+
+  executions TestExecution[]
+}
+
+model TestExecution {
+  id         Int      @id @default(autoincrement())
+  scenarioId Int
+  tester     String
+  status     String
+  notes      String?
+  executedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  scenario Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  bugs Bug[]
+}
+
+model Bug {
+  id              Int      @id @default(autoincrement())
+  testExecutionId Int
+  title           String
+  description     String?
+  severity        String
+  status          String
+  reportedBy      String
+  assignedTo      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  testExecution TestExecution @relation(fields: [testExecutionId], references: [id], onDelete: Cascade)
+}
+
